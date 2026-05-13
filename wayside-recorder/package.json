@@ -10,6 +10,9 @@
     "make:win": "electron-builder --win",
     "package:mac": "electron-builder --mac --dir",
     "make:mac": "electron-builder --mac",
+    "ci:build:win": "electron-builder --win nsis --x64 --publish never",
+    "ci:build:mac": "electron-builder --mac dmg --x64 --arm64 --publish never",
+    "ci:build:linux": "electron-builder --linux AppImage --x64 --publish never",
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix",
     "test": "jest",
@@ -92,8 +95,20 @@
           ]
         }
       ],
-      "icon": "assets/icons/icon.icns",
+      "icon": "assets/icons/icon.png",
       "category": "public.app-category.developer-tools"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icons/icon.png",
+      "category": "Utility"
     },
     "nsis": {
       "oneClick": false,

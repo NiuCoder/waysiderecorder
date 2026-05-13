@@ -4,7 +4,7 @@
 
 ## 项目简介
 
-本工具是一款运行在 Windows 系统上的桌面应用程序，用于导入、解析、查询和展示轨旁电子单元（Trackside Electronic Unit）的二进制日志文件，帮助铁路信号工程师快速定位问题、分析设备运行状态。
+本工具是一款跨平台桌面应用程序，用于导入、解析、查询和展示轨旁电子单元（Trackside Electronic Unit）的二进制日志文件，帮助铁路信号工程师快速定位问题、分析设备运行状态。
 
 ## 功能特性
 
@@ -21,11 +21,11 @@
 - SQLite 本地数据库，零配置、文件化存储
 - Electron 跨平台桌面框架
 - Web 技术栈（HTML/CSS/JavaScript），界面美观现代
-- Windows exe 一键安装，无需配置环境
+- 支持生成 Windows、macOS、Linux 安装包
 
 ## 系统要求
 
-- **操作系统**：Windows 10 / Windows 11
+- **操作系统**：Windows 10 / Windows 11、macOS、Linux x64
 - **内存**：建议 4GB 以上
 - **磁盘空间**：约 200MB
 
@@ -33,11 +33,22 @@
 
 ### 方式一：使用预编译包（推荐）
 
-1. 下载最新的 `WaysideRecorder-Setup.exe` 安装包
-2. 双击运行安装包，按照提示完成安装
-3. 从开始菜单或桌面快捷方式启动应用
+1. 进入 GitHub Actions 或 GitHub Releases 下载最新安装包：
+   - Windows：`Wayside Recorder Setup *.exe`
+   - macOS：`Wayside Recorder-*.dmg`（首阶段为未签名 DMG）
+   - Linux：`Wayside Recorder-*.AppImage`
+2. Windows 双击安装包即可安装；macOS 首次运行未签名 DMG 时可能需要在系统安全设置中手动放行；Linux 需要为 AppImage 添加可执行权限后运行。
+3. `main` 分支每次推送都会自动生成三端构建产物；推送 `vX.Y.Z` 标签时，产物会同步发布到 GitHub Releases。
 
-### 方式二：从源码构建
+### 方式二：使用 GitHub Actions 自动构建
+
+仓库根目录内置了 `.github/workflows/desktop-build.yml`：
+
+- 推送到 `main`：自动执行校验并生成 Windows / macOS / Linux 安装包，上传到 Actions artifacts
+- 推送 `v*` 标签：在生成 artifacts 的同时，将安装包上传到对应 GitHub Release
+- 手动触发：支持在 Actions 页面通过 `workflow_dispatch` 手动执行
+
+### 方式三：从源码构建
 
 #### 环境准备
 
@@ -63,7 +74,13 @@ npm install
 npm run dev
 
 # 构建 Windows 安装包
-npm run make
+npm run make:win
+
+# 构建 macOS 安装包
+npm run make:mac
+
+# 构建 Linux AppImage
+npx electron-builder --linux AppImage
 
 # 构建输出目录：dist/
 ```
@@ -162,12 +179,12 @@ npm run make
 
 ## 数据目录
 
-应用数据存储在用户目录下：
+应用数据默认存储在系统用户目录下：
 
 ```
-%APPDATA%/wayside-recorder/
-├── wayside-recorder.db    # SQLite 数据库文件
-└── logs/                   # 应用日志（可选）
+Windows: %APPDATA%/wayside-recorder/
+macOS: ~/Library/Application Support/wayside-recorder/
+Linux: ~/.config/wayside-recorder/
 ```
 
 ## 常见问题
