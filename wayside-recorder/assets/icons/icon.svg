@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Background -->
+  <rect width="512" height="512" rx="64" fill="#1a56a0"/>
+
+  <!-- Train/Track symbol -->
+  <g transform="translate(256, 256)">
+    <!-- Track lines -->
+    <rect x="-180" y="-30" width="360" height="8" rx="4" fill="#ffffff" opacity="0.9"/>
+    <rect x="-180" y="22" width="360" height="8" rx="4" fill="#ffffff" opacity="0.9"/>
+
+    <!-- Rail ties -->
+    <rect x="-160" y="-30" width="12" height="60" rx="2" fill="#ffffff" opacity="0.6"/>
+    <rect x="-120" y="-30" width="12" height="60" rx="2" fill="#ffffff" opacity="0.6"/>
+    <rect x="-80" y="-30" width="12" height="60" rx="2" fill="#ffffff" opacity="0.6"/>
+    <rect x="-40" y="-30" width="12" height="60" rx="2" fill="#ffffff" opacity="0.6"/>
+    <rect x="0" y="-30" width="12" height="60" rx="2" fill="#ffffff" opacity="0.6"/>
+    <rect x="40" y="-30" width="12" height="60" rx="2" fill="#ffffff" opacity="0.6"/>
+    <rect x="80" y="-30" width="12" height="60" rx="2" fill="#ffffff" opacity="0.6"/>
+    <rect x="120" y="-30" width="12" height="60" rx="2" fill="#ffffff" opacity="0.6"/>
+    <rect x="160" y="-30" width="12" height="60" rx="2" fill="#ffffff" opacity="0.6"/>
+
+    <!-- Electronic unit box -->
+    <rect x="-60" y="-80" width="120" height="80" rx="8" fill="#ffffff"/>
+    <rect x="-50" y="-70" width="100" height="30" rx="4" fill="#1a56a0"/>
+
+    <!-- Signal indicators -->
+    <circle cx="-25" cy="-55" r="8" fill="#28a745"/>
+    <circle cx="0" cy="-55" r="8" fill="#f0ad4e"/>
+    <circle cx="25" cy="-55" r="8" fill="#dc3545"/>
+
+    <!-- Data lines -->
+    <rect x="-45" y="-30" width="90" height="4" rx="2" fill="#1a56a0" opacity="0.3"/>
+    <rect x="-45" y="-22" width="70" height="4" rx="2" fill="#1a56a0" opacity="0.3"/>
+    <rect x="-45" y="-14" width="80" height="4" rx="2" fill="#1a56a0" opacity="0.3"/>
+
+    <!-- Antenna/signal wave -->
+    <path d="M-30 -100 Q-20 -130 0 -120 Q20 -130 30 -100" stroke="#ffffff" stroke-width="4" fill="none" opacity="0.8"/>
+    <path d="M-40 -108 Q-25 -145 0 -132 Q25 -145 40 -108" stroke="#ffffff" stroke-width="3" fill="none" opacity="0.5"/>
+    <path d="M-50 -116 Q-30 -160 0 -144 Q30 -160 50 -116" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.3"/>
+  </g>
+</svg>

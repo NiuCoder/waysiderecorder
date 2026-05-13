@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';">
+  <title>轨旁电子单元日志分析工具 v1.0</title>
+
+  <!-- 样式 -->
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/main.css">
+
+  <!-- Flatpickr 日期时间选择器 -->
+  <link rel="stylesheet" href="../../node_modules/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="../../node_modules/flatpickr/dist/themes/material_blue.css">
+
+  <!-- Lucide 图标 -->
+  <script src="../../node_modules/lucide/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <!-- 应用容器 -->
+  <div id="app">
+    <!-- ========== 顶部工具栏 ========== -->
+    <header class="toolbar">
+      <div class="toolbar-left">
+        <div class="app-title">
+          <i data-lucide="train-front"></i>
+          <span>轨旁电子单元日志分析工具</span>
+          <span class="version">v1.0</span>
+        </div>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-primary" id="btn-import" title="导入单个日志文件">
+          <i data-lucide="file-plus"></i>
+          <span>导入文件</span>
+        </button>
+        <button class="btn btn-secondary" id="btn-batch-import" title="批量导入多个日志文件">
+          <i data-lucide="folder-plus"></i>
+          <span>批量导入</span>
+        </button>
+        <button class="btn btn-secondary" id="btn-export" title="导出为CSV">
+          <i data-lucide="file-down"></i>
+          <span>导出CSV</span>
+        </button>
+        <div class="toolbar-separator" id="config-separator" style="display: none;"></div>
+      </div>
+    </header>
+
+    <!-- ========== 筛选区 ========== -->
+    <section class="filter-bar">
+      <div class="filter-title">
+        <i data-lucide="filter"></i>
+        <span>筛选条件</span>
+      </div>
+      <div class="filter-row">
+        <div class="filter-item">
+          <label>开始时间</label>
+          <input type="text" id="filter-start-time" class="flatpickr-datetime" placeholder="选择开始时间">
+        </div>
+        <div class="filter-item">
+          <label>结束时间</label>
+          <input type="text" id="filter-end-time" class="flatpickr-datetime" placeholder="选择结束时间">
+        </div>
+        <div class="filter-item">
+          <label>设备ID</label>
+          <input type="text" id="filter-device-id" placeholder="输入设备ID，如 0x1A2B">
+        </div>
+        <div class="filter-item">
+          <label>消息类型</label>
+          <select id="filter-message-type">
+            <option value="">全部</option>
+          </select>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-item">
+          <label>事件标识</label>
+          <select id="filter-event-id">
+            <option value="">全部</option>
+          </select>
+        </div>
+        <div class="filter-item filter-item-checkbox">
+          <label>
+            <input type="checkbox" id="filter-crc-invalid">
+            <span>仅显示CRC校验失败</span>
+          </label>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-primary" id="btn-query">
+            <i data-lucide="search"></i>
+            <span>查询</span>
+          </button>
+          <button class="btn btn-secondary" id="btn-reset">
+            <i data-lucide="rotate-ccw"></i>
+            <span>重置</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 文件列表区 ========== -->
+    <section class="files-panel">
+      <div class="panel-header">
+        <i data-lucide="database"></i>
+        <span>已导入文件</span>
+        <span class="file-count" id="file-count">0 个文件</span>
+      </div>
+      <div class="files-list" id="files-list">
+        <div class="empty-state">
+          <i data-lucide="inbox"></i>
+          <p>暂无导入的日志文件</p>
+          <p class="hint">点击上方「导入文件」按钮开始</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 日志表格区 ========== -->
+    <section class="log-table-panel">
+      <div class="panel-header">
+        <i data-lucide="list"></i>
+        <span>日志记录</span>
+        <span class="record-count" id="record-count">共 0 条记录</span>
+      </div>
+      <div class="table-container" id="table-container">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th class="col-index">#</th>
+              <th class="col-time sortable" data-sort="timestamp">
+                时间
+                <i data-lucide="chevrons-up-down" class="sort-icon"></i>
+              </th>
+              <th class="col-device-id">设备ID</th>
+              <th class="col-message-type">消息类型</th>
+              <th class="col-event-id">事件标识</th>
+              <th class="col-crc">CRC</th>
+              <th class="col-payload">数据摘要</th>
+            </tr>
+          </thead>
+          <tbody id="log-tbody">
+            <!-- 动态填充 -->
+          </tbody>
+        </table>
+        <div class="empty-table-state" id="empty-table-state">
+          <i data-lucide="file-search"></i>
+          <p>暂无日志记录</p>
+          <p class="hint">导入日志文件后即可查看</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 分页区 ========== -->
+    <footer class="pagination-bar">
+      <div class="pagination-info">
+        <span>每页显示</span>
+        <select id="page-size-select" class="page-size-select">
+          <option value="20">20</option>
+          <option value="50" selected>50</option>
+          <option value="100">100</option>
+          <option value="200">200</option>
+        </select>
+        <span>条</span>
+      </div>
+      <div class="pagination-controls">
+        <button class="btn btn-pagination" id="btn-first-page" title="首页">
+          <i data-lucide="chevrons-left"></i>
+        </button>
+        <button class="btn btn-pagination" id="btn-prev-page" title="上一页">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <div class="page-info">
+          <span>第</span>
+          <input type="number" id="current-page-input" class="page-input" min="1" value="1">
+          <span>页 / 共</span>
+          <span id="total-pages">0</span>
+          <span>页</span>
+        </div>
+        <button class="btn btn-pagination" id="btn-next-page" title="下一页">
+          <i data-lucide="chevron-right"></i>
+        </button>
+        <button class="btn btn-pagination" id="btn-last-page" title="末页">
+          <i data-lucide="chevrons-right"></i>
+        </button>
+      </div>
+    </footer>
+
+    <!-- ========== 状态栏 ========== -->
+    <footer class="status-bar">
+      <div class="status-left">
+        <span class="status-indicator status-ready" id="status-indicator">
+          <i data-lucide="circle"></i>
+          <span id="status-text">就绪</span>
+        </span>
+      </div>
+      <div class="status-center">
+        <span id="status-file"></span>
+      </div>
+      <div class="status-right">
+        <span id="status-records"></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========== 详情弹窗 ========== -->
+  <div class="modal" id="detail-modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h3><i data-lucide="file-text"></i> 日志记录详情</h3>
+        <button class="btn btn-icon" id="btn-close-detail">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="detail-content">
+        <!-- 动态填充 -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-copy-hex">
+          <i data-lucide="copy"></i>
+          <span>复制十六进制</span>
+        </button>
+        <button class="btn btn-primary" id="btn-close-detail-confirm">
+          <span>关闭</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 导入进度弹窗 ========== -->
+  <div class="modal" id="import-modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i data-lucide="upload"></i> 正在导入文件</h3>
+      </div>
+      <div class="modal-body">
+        <div class="import-file-name" id="import-file-name"></div>
+        <div class="import-file-size" id="import-file-size"></div>
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-text" id="progress-text">0%</div>
+        </div>
+        <div class="import-stats">
+          <div class="stat-item">
+            <span class="stat-label">已解析</span>
+            <span class="stat-value" id="stat-parsed">0 帧</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">已入库</span>
+            <span class="stat-value" id="stat-inserted">0 条</span>
+          </div>
+          <div class="stat-item stat-error">
+            <span class="stat-label">CRC失败</span>
+            <span class="stat-value" id="stat-crc-failed">0 条</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="btn-cancel-import">
+          <span>取消导入</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 配置管理弹窗 ========== -->
+  <div class="modal" id="config-modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h3><i data-lucide="settings-2"></i> 协议配置管理</h3>
+        <button class="btn btn-icon" id="btn-close-config">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="config-list" id="config-list">
+          <!-- 动态填充 -->
+        </div>
+        <div class="config-detail" id="config-detail" style="display: none;">
+          <div class="config-detail-header-bar">
+            <button class="btn btn-small btn-ghost" id="btn-back-to-list">
+              <i data-lucide="arrow-left"></i>
+              <span>返回列表</span>
+            </button>
+            <span class="config-detail-title">配置详情</span>
+          </div>
+          <div class="config-detail-content" id="config-detail-content">
+            <!-- 动态填充 -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-reload-configs">
+          <i data-lucide="refresh-cw"></i>
+          <span>刷新</span>
+        </button>
+        <button class="btn btn-primary" id="btn-close-config-confirm">
+          <span>关闭</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 脚本 -->
+  <script src="../../node_modules/flatpickr/dist/flatpickr.min.js"></script>
+  <script src="../../node_modules/flatpickr/dist/l10n/zh.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+{
+  "protocol": {
+    "name": "CTCS-LEU-TrackSide",
+    "version": "1.0.0",
+    "description": "CTCS体系轨旁电子单元日志协议（默认配置）",
+    "frame": {
+      "syncBytes": [
+        170,
+        85
+      ],
+      "syncBytePattern": "0xAA55",
+      "maxFrameLength": 1024,
+      "lengthField": {
+        "offset": 2,
+        "length": 2,
+        "endian": "big",
+        "description": "帧长度字段"
+      }
+    },
+    "fields": [
+      {
+        "name": "sync",
+        "offset": 0,
+        "length": 2,
+        "type": "bytes",
+        "description": "同步字 0xAA55"
+      },
+      {
+        "name": "frameLength",
+        "offset": 2,
+        "length": 2,
+        "type": "uint16",
+        "endian": "big",
+        "description": "帧长度"
+      },
+      {
+        "name": "timestamp",
+        "offset": 4,
+        "length": 6,
+        "type": "bcd",
+        "format": "YYMMDDhhmmss",
+        "description": "时间戳（BCD编码）"
+      },
+      {
+        "name": "deviceId",
+        "offset": 10,
+        "length": 4,
+        "type": "bytes",
+        "description": "设备ID"
+      },
+      {
+        "name": "messageType",
+        "offset": 14,
+        "length": 1,
+        "type": "uint8",
+        "enumTable": "message_type_dict",
+        "description": "消息类型"
+      },
+      {
+        "name": "eventId",
+        "offset": 15,
+        "length": 1,
+        "type": "uint8",
+        "enumTable": "event_id_dict",
+        "description": "事件标识"
+      },
+      {
+        "name": "dataPayload",
+        "offset": 16,
+        "length": "variable",
+        "type": "bytes",
+        "description": "数据载荷（变长）"
+      }
+    ],
+    "crc": {
+      "type": "CRC16",
+      "algorithm": "CRC16_MODBUS",
+      "length": 2
+    },
+    "enums": {
+      "message_type_dict": [
+        {
+          "value": 1,
+          "name_zh": "状态上报"
+        },
+        {
+          "value": 2,
+          "name_zh": "参数配置"
+        },
+        {
+          "value": 3,
+          "name_zh": "告警信息"
+        },
+        {
+          "value": 4,
+          "name_zh": "故障记录"
+        },
+        {
+          "value": 16,
+          "name_zh": "通信记录"
+        },
+        {
+          "value": 17,
+          "name_zh": "心跳报文"
+        }
+      ],
+      "event_id_dict": [
+        {
+          "value": 1,
+          "name_zh": "正常",
+          "severity": "info"
+        },
+        {
+          "value": 2,
+          "name_zh": "通信中断",
+          "severity": "error"
+        },
+        {
+          "value": 3,
+          "name_zh": "设备离线",
+          "severity": "warning"
+        },
+        {
+          "value": 4,
+          "name_zh": "数据异常",
+          "severity": "error"
+        }
+      ]
+    }
+  }
+}

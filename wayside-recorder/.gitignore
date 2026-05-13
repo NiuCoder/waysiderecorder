@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out/
+
+# Database (keep schema but ignore data)
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Test
+coverage/
+
+# Temp
+tmp/
+temp/
+*.tmp
+
+# Electron
+.electron/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache

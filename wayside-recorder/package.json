@@ -1,0 +1,120 @@
+{
+  "name": "wayside-recorder",
+  "version": "1.0.0",
+  "description": "铁路轨旁电子单元日志分析工具 - 导入、解析、查询和展示轨旁电子单元二进制日志文件",
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging",
+    "package:win": "electron-builder --win --dir",
+    "make:win": "electron-builder --win",
+    "package:mac": "electron-builder --mac --dir",
+    "make:mac": "electron-builder --mac",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "validate-config": "node scripts/validate-config.js"
+  },
+  "keywords": [
+    "railway",
+    "trackside",
+    "log-analyzer",
+    "binary-parser",
+    "electron",
+    "sqlite"
+  ],
+  "author": "Wayside Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@electron/rebuild": "^4.0.4",
+    "electron": "^38.8.6",
+    "electron-builder": "^26.8.1",
+    "eslint": "^8.57.0",
+    "eslint-plugin-electron": "^7.0.0",
+    "husky": "^9.1.7",
+    "jest": "^30.4.2",
+    "jsonschema": "^1.5.0",
+    "lint-staged": "^17.0.4",
+    "prettier": "^3.8.3"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.10.0",
+    "crc": "^4.3.2",
+    "dayjs": "^1.11.13",
+    "flatpickr": "^4.6.13",
+    "lucide": "^1.14.0"
+  },
+  "build": {
+    "appId": "com.wayside.recorder",
+    "productName": "Wayside Recorder",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "core/**/*",
+      "config/**/*",
+      "assets/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "config",
+        "to": "config"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icons/icon.ico"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/icons/icon.icns",
+      "category": "public.app-category.developer-tools"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged"
+    }
+  },
+  "lint-staged": {
+    "*.js": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,html}": [
+      "prettier --write"
+    ]
+  }
+}
